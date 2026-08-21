@@ -343,6 +343,17 @@
 
   }
 
+  setTimeout(function() {
+  if (window[callbackName]) {
+    mostraRisultato(
+      "error",
+      "❌ Il server non ha risposto.<br><br>" +
+      "Controlla la connessione con Apps Script."
+    );
+
+    delete window[callbackName];
+  }
+}, 10000);
 
   function onScanFailure(error) {
 
