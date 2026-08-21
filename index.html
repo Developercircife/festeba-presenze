@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Festebà - Presenze</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f7fb;
+      color: #202052;
+    }
+
+    header {
+      background: linear-gradient(110deg, #5420c7, #e51d73, #ff8a21);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 900;
+      font-style: italic;
+    }
+
+    .badge {
+      background: rgba(255,255,255,.2);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 15px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 25px;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 10px 35px rgba(40,20,90,.1);
+    }
+
+    h1 {
+      margin-bottom: 5px;
+      font-size: 38px;
+      background: linear-gradient(90deg,#5420c7,#e51d73,#ff8a21);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    #result {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 15px;
+      display: none;
+      font-weight: bold;
+    }
+
+    .success {
+      display: block !important;
+      background: #e8f8ed;
+      color: #19743a;
+    }
+
+    .warning {
+      display: block !important;
+      background: #fff5d9;
+      color: #8a6200;
+    }
+
+    .error {
+      display: block !important;
+      background: #ffe8e8;
+      color: #a30000;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 30px;
+      background: #17174d;
+      color: white;
+    }
+
+    @media(max-width:600px) {
+      main {
+        margin: 15px auto;
+      }
+
+      .card {
+        padding: 25px 15px;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      .badge {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Festebà</div>
+  <div class="badge">PRESENZE</div>
+</header>
+
+<main>
+
+  <div class="card">
+
+    <h1>Scanner presenze</h1>
+
+    <div class="subtitle">
+      Inquadra il QR code del partecipante
+    </div>
+
+    <div id="reader"></div>
+
+    <div id="result"></div>
+
+  </div>
+
+</main>
+
+<footer>
+  Festebà • Comunità • Giovani • Territorio
+</footer>
+
+
+<script>
+
+  const resultBox = document.getElementById("result");
+
+  function mostraRisultato(tipo, testo) {
+    resultBox.className = tipo;
+    resultBox.innerHTML = testo;
+  }
+
+  function onScanSuccess(decodedText) {
+
+    html5QrcodeScanner.clear();
+
+    mostraRisultato(
+      "success",
+      "📷 QR rilevato<br><br>ID: " + decodedText
+    );
+
+    /*
+      QUI COLLEGHEREMO GOOGLE APPS SCRIPT
+    */
+
+  }
+
+  function onScanFailure(error) {
+    // Nessun messaggio:
+    // lo scanner sta semplicemente cercando un QR.
+  }
+
+  const html5QrcodeScanner =
+    new Html5QrcodeScanner(
+      "reader",
+      {
+        fps: 10,
+        qrbox: {
+          width: 250,
+          height: 250
+        }
+      },
+      false
+    );
+
+  html5QrcodeScanner.render(
+    onScanSuccess,
+    onScanFailure
+  );
+
+</script>
+
+</body>
+</html>
