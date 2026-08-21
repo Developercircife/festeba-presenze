@@ -170,18 +170,59 @@
 
   function onScanSuccess(decodedText) {
 
-    html5QrcodeScanner.clear();
+  html5QrcodeScanner.clear();
 
-    mostraRisultato(
-      "success",
-      "📷 QR rilevato<br><br>ID: " + decodedText
-    );
+  mostraRisultato(
+    "success",
+    "⏳ Registrazione in corso..."
+  );
 
-    /*
-      QUI COLLEGHEREMO GOOGLE APPS SCRIPT
-    */
+  const scriptUrl = "https://script.google.com/a/macros/circife.it/s/AKfycbz7YKouwt_bj6mDy7Zgufkz_HVU4PRydfAoTxJy8cI73DHpQZHDto4Cqi0xICeZSM5B/exec";
 
-  }
+  const callbackName = "rispostaPresenza";
+
+  window[callbackName] = function(risultato) {
+
+    if (risultato.successo) {
+
+      mostraRisultato(
+        "success",
+        "✅ PRESENZA REGISTRATA<br><br>" +
+        risultato.nome + " " +
+        risultato.cognome
+      );
+
+    } else if (risultato.giaPresente) {
+
+      mostraRisultato(
+        "warning",
+        "⚠️ PRESENZA GIÀ REGISTRATA<br><br>" +
+        risultato.nome + " " +
+        risultato.cognome
+      );
+
+    } else {
+
+      mostraRisultato(
+        "error",
+        "❌ QR NON RICONOSCIUTO"
+      );
+    }
+
+    delete window[callbackName];
+  };
+
+  const script = document.createElement("script");
+
+  script.src =
+    scriptUrl +
+    "?action=presenza&id=" +
+    encodeURIComponent(decodedText) +
+    "&callback=" +
+    callbackName;
+
+  document.body.appendChild(script);
+}
 
   function onScanFailure(error) {
     // Nessun messaggio:
