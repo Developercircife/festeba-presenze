@@ -1,14 +1,21 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
+
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
   <title>Festebà - Presenze</title>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
 
   <style>
+
     * {
       box-sizing: border-box;
     }
@@ -21,9 +28,17 @@
     }
 
     header {
-      background: linear-gradient(110deg, #5420c7, #e51d73, #ff8a21);
+      background: linear-gradient(
+        110deg,
+        #5420c7,
+        #e51d73,
+        #ff8a21
+      );
+
       color: white;
+
       padding: 20px;
+
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -53,13 +68,22 @@
       border-radius: 25px;
       padding: 30px 20px;
       text-align: center;
-      box-shadow: 0 10px 35px rgba(40,20,90,.1);
+      box-shadow:
+        0 10px 35px rgba(40,20,90,.1);
     }
 
     h1 {
       margin-bottom: 5px;
       font-size: 38px;
-      background: linear-gradient(90deg,#5420c7,#e51d73,#ff8a21);
+
+      background:
+        linear-gradient(
+          90deg,
+          #5420c7,
+          #e51d73,
+          #ff8a21
+        );
+
       -webkit-background-clip: text;
       color: transparent;
     }
@@ -81,6 +105,7 @@
       border-radius: 15px;
       display: none;
       font-weight: bold;
+      line-height: 1.5;
     }
 
     .success {
@@ -101,6 +126,12 @@
       color: #a30000;
     }
 
+    .loading {
+      display: block !important;
+      background: #f1edff;
+      color: #5420c7;
+    }
+
     footer {
       text-align: center;
       margin-top: 40px;
@@ -110,6 +141,7 @@
     }
 
     @media(max-width:600px) {
+
       main {
         margin: 15px auto;
       }
@@ -125,22 +157,37 @@
       .badge {
         font-size: 12px;
       }
+
     }
+
   </style>
+
 </head>
+
 
 <body>
 
+
 <header>
-  <div class="logo">Festebà</div>
-  <div class="badge">PRESENZE</div>
+
+  <div class="logo">
+    Festebà
+  </div>
+
+  <div class="badge">
+    PRESENZE
+  </div>
+
 </header>
+
 
 <main>
 
   <div class="card">
 
-    <h1>Scanner presenze</h1>
+    <h1>
+      Scanner presenze
+    </h1>
 
     <div class="subtitle">
       Inquadra il QR code del partecipante
@@ -154,100 +201,183 @@
 
 </main>
 
+
 <footer>
+
   Festebà • Comunità • Giovani • Territorio
+
 </footer>
 
 
 <script>
 
-  const resultBox = document.getElementById("result");
+  // URL DEL TUO APPS SCRIPT
+  const SCRIPT_URL =
+    "https://script.google.com/a/macros/circife.it/s/AKfycbz7YKouwt_bj6mDy7Zgufkz_HVU4PRydfAoTxJy8cI73DHpQZHDto4Cqi0xICeZSM5B/exec";
+
+
+  const resultBox =
+    document.getElementById("result");
+
+
+  let scanner;
+
 
   function mostraRisultato(tipo, testo) {
+
     resultBox.className = tipo;
+
     resultBox.innerHTML = testo;
+
   }
+
 
   function onScanSuccess(decodedText) {
 
-  html5QrcodeScanner.clear();
+    // Ferma lo scanner
+    scanner.clear();
 
-  mostraRisultato(
-    "success",
-    "⏳ Registrazione in corso..."
-  );
 
-  const scriptUrl = "https://script.google.com/a/macros/circife.it/s/AKfycbz7YKouwt_bj6mDy7Zgufkz_HVU4PRydfAoTxJy8cI73DHpQZHDto4Cqi0xICeZSM5B/exec";
+    mostraRisultato(
+      "loading",
+      "⏳<br>Registrazione in corso..."
+    );
 
-  const callbackName = "rispostaPresenza";
 
-  window[callbackName] = function(risultato) {
+    // Nome casuale per la callback
+    const callbackName =
+      "callback_" + Date.now();
 
-    if (risultato.successo) {
 
-      mostraRisultato(
-        "success",
-        "✅ PRESENZA REGISTRATA<br><br>" +
-        risultato.nome + " " +
-        risultato.cognome
-      );
+    // Funzione che riceverà la risposta
+    window[callbackName] = function(risultato) {
 
-    } else if (risultato.giaPresente) {
+      if (risultato.successo) {
 
-      mostraRisultato(
-        "warning",
-        "⚠️ PRESENZA GIÀ REGISTRATA<br><br>" +
-        risultato.nome + " " +
-        risultato.cognome
-      );
+        mostraRisultato(
+          "success",
+          "✅ PRESENZA REGISTRATA<br><br>" +
+          "<strong>" +
+          risultato.nome +
+          " " +
+          risultato.cognome +
+          "</strong><br><br>" +
+          "ID: " +
+          decodedText
+        );
 
-    } else {
+      }
+
+      else if (risultato.giaPresente) {
+
+        mostraRisultato(
+          "warning",
+          "⚠️ PRESENZA GIÀ REGISTRATA<br><br>" +
+          "<strong>" +
+          risultato.nome +
+          " " +
+          risultato.cognome +
+          "</strong>"
+        );
+
+      }
+
+      else if (risultato.nonTrovato) {
+
+        mostraRisultato(
+          "error",
+          "❌ QR NON RICONOSCIUTO<br><br>" +
+          "ID: " +
+          decodedText
+        );
+
+      }
+
+      else {
+
+        mostraRisultato(
+          "error",
+          "❌ ERRORE<br><br>" +
+          (risultato.errore || "Errore sconosciuto")
+        );
+
+      }
+
+
+      // Elimina la callback
+      delete window[callbackName];
+
+    };
+
+
+    // Costruisce URL
+    const url =
+      SCRIPT_URL +
+      "?id=" +
+      encodeURIComponent(decodedText) +
+      "&callback=" +
+      callbackName;
+
+
+    // Crea script dinamicamente
+    const script =
+      document.createElement("script");
+
+
+    script.src = url;
+
+
+    script.onerror = function() {
 
       mostraRisultato(
         "error",
-        "❌ QR NON RICONOSCIUTO"
+        "❌ Impossibile contattare il server."
       );
-    }
 
-    delete window[callbackName];
-  };
+      delete window[callbackName];
 
-  const script = document.createElement("script");
+    };
 
-  script.src =
-    scriptUrl +
-    "?action=presenza&id=" +
-    encodeURIComponent(decodedText) +
-    "&callback=" +
-    callbackName;
 
-  document.body.appendChild(script);
-}
+    document.body.appendChild(script);
 
-  function onScanFailure(error) {
-    // Nessun messaggio:
-    // lo scanner sta semplicemente cercando un QR.
   }
 
-  const html5QrcodeScanner =
+
+  function onScanFailure(error) {
+
+    // Ignora gli errori normali
+    // durante la ricerca del QR
+
+  }
+
+
+  scanner =
     new Html5QrcodeScanner(
       "reader",
       {
         fps: 10,
+
         qrbox: {
           width: 250,
           height: 250
-        }
+        },
+
+        rememberLastUsedCamera: true
       },
+
       false
     );
 
-  html5QrcodeScanner.render(
+
+  scanner.render(
     onScanSuccess,
     onScanFailure
   );
 
 </script>
 
+
 </body>
+
 </html>
